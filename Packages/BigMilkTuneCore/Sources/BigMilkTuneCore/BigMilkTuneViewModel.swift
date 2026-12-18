@@ -1,0 +1,284 @@
+import AVFoundation
+import Foundation
+#if os(iOS)
+import UIKit
+#endif
+
+public enum MicPermissionState: Equatable, Sendable {
+    case undetermined
+    case granted
+    case denied
+}
+
+@MainActor
+public final class BigMilkTuneViewModel: ObservableObject {
+    private enum Keys {
+        static let tuning = "bigmilktune_tuning_id"
+        static let bpm = "bigmilktune_metronome_bpm"
+        static let timeSignature = "bigmilktune_metronome_time_sig"
+        static let subdivision = "bigmilktune_metronome_subdiv"
+        static let sound = "bigmilktune_metronome_sound"
+        static let accent = "bigmilktune_metronome_accent"
+        static let vibrate = "bigmilktune_metronome_vibrate"
+    }
+
+    private let defaults: UserDefaults
+    private let tunerEngine = TunerEngine()
+    private let toneGenerator = ToneGenerator()
+    private let metronomeEngine = MetronomeEngine()
+
+    @Published public private(set) var selectedTuning: InstrumentTuning
+    @Published public private(set) var lockedString: InstrumentString?
+    @Published public private(set) var lastPlayedStringNumber: Int?
+    @Published public private(set) var tunerAudioReading = TunerAudioReading()
+    @Published public private(set) var micPermission: MicPermissionState = .undetermined
+
+    @Published public private(set) var metronomeConfig: MetronomeConfig
+    @Published public private(set) var metronomeBeatState = MetronomeBeatState()
+
+    private var tapTimestampsMs: [Int64] = []
+
+    public var selectedInstrument: Instrument {
+        selectedTuning.instrument
+    }
+
+    public var currentPitchMatch: PitchMatch? {
+        guard let freq = tunerAudioReading.frequencyHz else { return nil }
+        return TuningPresets.match(
+            frequencyHz: freq,
+            tuning: selectedTuning,
+            lockedString: lockedString
+        )
+    }
+
+    public var shouldKeepScreenAwake: Bool {
+        tunerAudioReading.isListening || metronomeBeatState.isPlaying
+    }
+
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let savedTuningId = defaults.string(forKey: Keys.tuning) ?? "standard"
+        let initialTuning = TuningPresets.byId(savedTuningId)
+        self.selectedTuning = initialTuning
+        self.metronomeConfig = Self.loadMetronomeConfig(from: defaults)
+
+        tunerEngine.setFrequencyRange(
+            minHz: initialTuning.instrument.minFrequencyHz,
+            maxHz: initialTuning.instrument.maxFrequencyHz
+        )
+
+        tunerEngine.onReading = { [weak self] reading in
+            Task { @MainActor [weak self] in
+                self?.tunerAudioReading = reading
+            }
+        }
+
+        metronomeEngine.onBeat = { [weak self] beatState, shouldVibrate, isAccent in
+            Task { @MainActor [weak self] in
+                self?.metronomeBeatState = beatState
+                if shouldVibrate {
+                    self?.triggerBeatHaptic(isAccent: isAccent)
+                }
+            }
+        }
+
+        refreshMicPermission()
+    }
+
+    // MARK: - Microphone Permission
+
+    public func refreshMicPermission() {
+        #if os(iOS)
+        switch AVAudioSession.sharedInstance().recordPermission {
+        case .granted:
+            micPermission = .granted
+        case .denied:
+            micPermission = .denied
+        case .undetermined:
+            micPermission = .undetermined
+        @unknown default:
+            micPermission = .undetermined
+        }
+        #else
+        micPermission = .granted
+        #endif
+    }
+
+    public func requestMicPermissionAndStart() {
+        #if os(iOS)
+        AVAudioSession.sharedInstance().requestRecordPermission { [weak self] granted in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.micPermission = granted ? .granted : .denied
+                if granted {
+                    self.startTuner()
+                }
+            }
+        }
+        #else
+        micPermission = .granted
+        startTuner()
+        #endif
+    }
+
+    // MARK: - Tuner Controls
+
+    public func startTuner() {
+        refreshMicPermission()
+        guard micPermission == .granted else { return }
+        stopMetronome()
+        let inst = selectedTuning.instrument
+        tunerEngine.setFrequencyRange(minHz: inst.minFrequencyHz, maxHz: inst.maxFrequencyHz)
+        tunerEngine.start()
+    }
+
+    public func stopTuner() {
+        tunerEngine.stop()
+        toneGenerator.stop()
+    }
+
+    public func selectInstrument(_ instrument: Instrument) {
+        guard selectedTuning.instrument != instrument else { return }
+        selectTuning(TuningPresets.defaultForInstrument(instrument))
+    }
+
+    public func selectTuning(_ tuning: InstrumentTuning) {
+        defaults.set(tuning.id, forKey: Keys.tuning)
+        tunerEngine.setFrequencyRange(
+            minHz: tuning.instrument.minFrequencyHz,
+            maxHz: tuning.instrument.maxFrequencyHz
+        )
+        selectedTuning = tuning
+        lockedString = nil
+        lastPlayedStringNumber = nil
+    }
+
+    public func toggleLockString(_ string: InstrumentString) {
+        if lockedString?.number == string.number {
+            lockedString = nil
+        } else {
+            lockedString = string
+        }
+    }
+
+    public func clearLockedString() {
+        lockedString = nil
+    }
+
+    public func playReferenceString(_ string: InstrumentString) {
+        lastPlayedStringNumber = string.number
+        toneGenerator.playNote(frequencyHz: string.frequencyHz, timbre: selectedInstrument.timbre)
+    }
+
+    public func triggerInTuneHaptic() {
+        #if os(iOS)
+        let generator = UINotificationFeedbackGenerator()
+        generator.notificationOccurred(.success)
+        #endif
+    }
+
+    // MARK: - Metronome Controls
+
+    public func toggleMetronome() {
+        if metronomeBeatState.isPlaying {
+            stopMetronome()
+        } else {
+            stopTuner()
+            metronomeEngine.start(initialConfig: metronomeConfig)
+        }
+    }
+
+    public func stopMetronome() {
+        metronomeEngine.stop()
+    }
+
+    public func adjustBpm(_ delta: Int) {
+        setBpm(metronomeConfig.bpm + delta)
+    }
+
+    public func setBpm(_ bpm: Int) {
+        updateMetronomeConfig { cfg in
+            cfg.bpm = min(MetronomeConfig.maxBpm, max(MetronomeConfig.minBpm, bpm))
+        }
+    }
+
+    public func onTapTempo() {
+        let nowMs = Int64(Date().timeIntervalSince1970 * 1000.0)
+        if let last = tapTimestampsMs.last, nowMs - last > 2500 {
+            tapTimestampsMs.removeAll()
+        }
+        tapTimestampsMs.append(nowMs)
+        while tapTimestampsMs.count > 6 {
+            tapTimestampsMs.removeFirst()
+        }
+        if let estimated = MetronomeTiming.calculateTapTempo(timestampsMs: tapTimestampsMs) {
+            setBpm(estimated)
+        }
+    }
+
+    public func setTimeSignature(_ ts: TimeSignature) {
+        updateMetronomeConfig { $0.timeSignature = ts }
+    }
+
+    public func setSubdivision(_ sub: Subdivision) {
+        updateMetronomeConfig { $0.subdivision = sub }
+    }
+
+    public func setSound(_ sound: MetronomeSound) {
+        updateMetronomeConfig { $0.sound = sound }
+    }
+
+    public func toggleAccentFirstBeat() {
+        updateMetronomeConfig { $0.accentFirstBeat.toggle() }
+    }
+
+    public func toggleVibrateOnBeat() {
+        updateMetronomeConfig { $0.vibrateOnBeat.toggle() }
+    }
+
+    public func stopAllAudio() {
+        stopTuner()
+        stopMetronome()
+    }
+
+    private func triggerBeatHaptic(isAccent: Bool) {
+        #if os(iOS)
+        let generator = UIImpactFeedbackGenerator(style: isAccent ? .heavy : .light)
+        generator.impactOccurred()
+        #endif
+    }
+
+    private func updateMetronomeConfig(_ mutate: (inout MetronomeConfig) -> Void) {
+        var updated = metronomeConfig
+        mutate(&updated)
+        metronomeConfig = updated
+        metronomeEngine.updateConfig(updated)
+        saveMetronomeConfig(updated)
+    }
+
+    private static func loadMetronomeConfig(from defaults: UserDefaults) -> MetronomeConfig {
+        let rawBpm = defaults.object(forKey: Keys.bpm) as? Int ?? 120
+        let ts = TimeSignature(rawValue: defaults.string(forKey: Keys.timeSignature) ?? "") ?? .fourFour
+        let sub = Subdivision(rawValue: defaults.string(forKey: Keys.subdivision) ?? "") ?? .quarter
+        let sound = MetronomeSound(rawValue: defaults.string(forKey: Keys.sound) ?? "") ?? .classic
+        let accent = defaults.object(forKey: Keys.accent) as? Bool ?? true
+        let vibrate = defaults.object(forKey: Keys.vibrate) as? Bool ?? true
+        return MetronomeConfig(
+            bpm: rawBpm,
+            timeSignature: ts,
+            subdivision: sub,
+            sound: sound,
+            accentFirstBeat: accent,
+            vibrateOnBeat: vibrate
+        )
+    }
+
+    private func saveMetronomeConfig(_ cfg: MetronomeConfig) {
+        defaults.set(cfg.bpm, forKey: Keys.bpm)
+        defaults.set(cfg.timeSignature.rawValue, forKey: Keys.timeSignature)
+        defaults.set(cfg.subdivision.rawValue, forKey: Keys.subdivision)
+        defaults.set(cfg.sound.rawValue, forKey: Keys.sound)
+        defaults.set(cfg.accentFirstBeat, forKey: Keys.accent)
+        defaults.set(cfg.vibrateOnBeat, forKey: Keys.vibrate)
+    }
+}
