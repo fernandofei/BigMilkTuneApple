@@ -40,7 +40,18 @@ struct BigMilkTuneApp: App {
 
 private struct MainTabView: View {
     @ObservedObject var viewModel: BigMilkTuneViewModel
-    @State private var selectedTab = 0
+    @State private var selectedTab: Int
+
+    init(viewModel: BigMilkTuneViewModel) {
+        self.viewModel = viewModel
+        let args = ProcessInfo.processInfo.arguments
+        if let tabArg = args.first(where: { $0.hasPrefix("--tab=") }),
+           let idx = Int(tabArg.replacingOccurrences(of: "--tab=", with: "")) {
+            _selectedTab = State(initialValue: idx)
+        } else {
+            _selectedTab = State(initialValue: 0)
+        }
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {

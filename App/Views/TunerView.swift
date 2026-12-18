@@ -9,7 +9,7 @@ struct TunerView: View {
     let isActiveTab: Bool
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @State private var showTuningSheet = false
+    @State private var showTuningSheet = ProcessInfo.processInfo.arguments.contains("--open-sheet")
     @State private var lastHapticTime: TimeInterval = 0
     @State private var wasInTune = false
 
