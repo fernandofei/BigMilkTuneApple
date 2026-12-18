@@ -5,7 +5,7 @@
 - **Bundle Identifier:** `com.bigmilk.tune`
 - **SKU:** `bigmilktune-ios`
 - **Version:** `1.2.0` (`Build 1`)
-- **Minimum OS:** iOS 16.0 / iPadOS 16.0 (Universal: iPhone, iPad, Apple Silicon Mac)
+- **Minimum OS:** iOS 15.0 / iPadOS 15.0 (iPhone 6s+, iPad Air 2+, iPad mini 4+, all modern iPhone/iPad & Apple Silicon Mac) · watchOS 9.0+ (Apple Watch Series 4+)
 - **Primary Category:** Music
 - **Secondary Category:** Utilities
 - **Price:** Free (Tier 0)
@@ -88,7 +88,7 @@ Initial Apple release of BigMilkTune for iPhone & iPad!
 - **App Privacy ("Nutrition Label"):**
   - *Do you or your third-party partners collect data from this app?* → **No, we do not collect data from this app.**
 - **Privacy Policy URL:**
-  - `https://fernandofei.github.io/BigMilkTune/privacy-policy.html`
+  - `https://fernandofei.github.io/BigMilkTuneApple/privacy-policy.html`
 - **Export Compliance (`ITSAppUsesNonExemptEncryption`):**
   - Already set to `NO` in `App/Resources/Info.plist`.
 - **App Review Notes (optional helpful note):**

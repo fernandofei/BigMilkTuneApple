@@ -26,6 +26,8 @@
 	<string>BigMilkTune uses the Apple Watch microphone to detect the pitch of your string instrument in real time. Audio is analyzed strictly on-device and is never recorded.</string>
 	<key>WKApplication</key>
 	<true/>
+	<key>WKCompanionAppBundleIdentifier</key>
+	<string>com.bigmilk.tune</string>
 	<key>WKRunsIndependentlyOfCompanionApp</key>
 	<true/>
 </dict>

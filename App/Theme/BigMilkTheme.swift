@@ -31,7 +31,8 @@ extension Color {
     }
 }
 
-/// Pure SwiftUI wrapping flow layout (iOS 16+) used for pill chips on Metronome and About screens.
+/// Pure SwiftUI wrapping flow layout (iOS 16+ / watchOS 9+).
+@available(iOS 16.0, watchOS 9.0, *)
 struct PillFlowLayout: Layout {
     var spacing: CGFloat = 8
     var alignment: HorizontalAlignment = .leading
@@ -98,5 +99,42 @@ struct PillFlowLayout: Layout {
             rows.append(current)
         }
         return rows
+    }
+}
+
+/// Cross-version pill flow container supporting both iOS 15 (via LazyVGrid) and iOS 16+ (via Layout).
+struct AdaptivePillContainer<Content: View>: View {
+    var spacing: CGFloat = 8
+    var alignment: HorizontalAlignment = .leading
+    var minItemWidth: CGFloat = 88
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        if #available(iOS 16.0, watchOS 9.0, *) {
+            PillFlowLayout(spacing: spacing, alignment: alignment) {
+                content()
+            }
+        } else {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: minItemWidth), spacing: spacing)],
+                alignment: alignment,
+                spacing: spacing
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func sheetDetentsCompat() -> some View {
+        if #available(iOS 16.0, *) {
+            self
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        } else {
+            self
+        }
     }
 }

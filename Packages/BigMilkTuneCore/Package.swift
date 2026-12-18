@@ -4,9 +4,9 @@ import PackageDescription
 let package = Package(
     name: "BigMilkTuneCore",
     platforms: [
-        .iOS(.v16),
+        .iOS(.v15),
         .macOS(.v13),
-        .watchOS(.v10)
+        .watchOS(.v9)
     ],
     products: [
         .library(

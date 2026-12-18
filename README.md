@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/iOS%20%26%20iPadOS-16.0%2B-007AFF?style=flat-square&logo=apple&logoColor=white" alt="iOS & iPadOS 16+" />
-  <img src="https://img.shields.io/badge/watchOS-10.0%2B-2EE57D?style=flat-square&logo=apple&logoColor=white" alt="watchOS 10+" />
+  <img src="https://img.shields.io/badge/iOS%20%26%20iPadOS-15.0%2B-007AFF?style=flat-square&logo=apple&logoColor=white" alt="iOS & iPadOS 15+" />
+  <img src="https://img.shields.io/badge/watchOS-9.0%2B-2EE57D?style=flat-square&logo=apple&logoColor=white" alt="watchOS 9+" />
   <img src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AVAudioEngine-FA7343?style=flat-square&logo=swift&logoColor=white" alt="Swift" />
   <img src="https://img.shields.io/badge/Version-1.2.0-D91E3A?style=flat-square" alt="Version 1.2.0" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
@@ -17,11 +17,11 @@
 
 **BigMilkTuneApple** is the native Swift & SwiftUI edition of **BigMilkTune** for **iPhone**, **iPad**, **Apple Watch**, and **Apple Silicon Macs (Designed for iPad)**. It shares the exact DSP architecture, tuning library, and studio dark OLED interface of the Android & Wear OS release, rebuilt natively on top of Apple's **AVAudioEngine**, **CoreAudio**, and **SwiftUI**.
 
-## iPhone & iPad Screenshots
+## iPhone, iPad & Apple Watch Screenshots
 
-| iPhone | iPad |
-| :---: | :---: |
-| <img src="app-store/screenshots/iphone-tuner.png" width="210" /> | <img src="app-store/screenshots/ipad-tuner.png" width="380" /> |
+| iPhone | iPad (Studio Full-Screen) | Apple Watch |
+| :---: | :---: | :---: |
+| <img src="app-store/screenshots/iphone-tuner.png" width="190" /> | <img src="app-store/screenshots/ipad-tuner.png" width="340" /> | <img src="app-store/screenshots/watch-home.png" width="165" /> |
 
 ## Supported Instruments & Tunings (35 Presets)
 
@@ -53,8 +53,9 @@
 - **Real-Time CoreAudio Render Thread (`AVAudioSourceNode`):** Zero-drift PCM synthesis from **30 to 240 BPM**.
 - **Flexible Controls:** BPM slider, `−5/−1/+1/+5`, **Tap Tempo**, 7 time signatures (`2/4` – `7/8` & `Free`), 4 subdivisions (`1x` – `4x`), 4 sound presets (`Classic` woodblock, `Click`, `Drum` rimshot/hi-hat, `Silent`), beat-1 accent, and haptic feedback.
 
-### Adaptive iPhone & iPad Support
-- **iOS & iPadOS 16.0+** (supports iPhone 8 / SE / X through the latest iPhone & iPad models, including iPad portrait/landscape/Split View and Apple Silicon Macs).
+### Adaptive iPhone, iPad & Apple Watch Support
+- **iOS & iPadOS 15.0+** — supports older and modern iPads (iPad Air 2, iPad mini 4, iPad Pro 1st gen+, iPad 5th gen+) and iPhones (iPhone 6s / 7 / 8 / SE through the latest models), with scaled-up studio typography and controls on iPad (portrait, landscape, Split View) and Apple Silicon Macs.
+- **watchOS 9.0+** — standalone Apple Watch app compatible with Series 4 through Ultra, featuring Digital Crown BPM control and native wrist haptics.
 - Screen stays awake automatically while tuning or running the metronome.
 
 ---
@@ -63,7 +64,7 @@
 
 - `Packages/BigMilkTuneCore/` — Pure Swift package containing `YinPitchDetector`, `TuningPresets` (35 tunings), `TunerEngine`, `ToneGenerator`, `MetronomeEngine`, `BigMilkTuneViewModel`, and `BigMilkTuneCoreTests`.
 - `App/` — SwiftUI universal iPhone & iPad app (`BigMilkTuneApp`, `TunerView`, `MetronomeView`, `AboutView`, `BigMilkTheme`, `Assets.xcassets`, `Info.plist`).
-- `WatchApp/` — Standalone Apple Watch app (`watchOS 10+`, `BigMilkTuneWatchApp`, `WatchHomeView`, `WatchTunerView`, `WatchInstrumentPickerView`, `WatchMetronomeView` with Digital Crown BPM control, `WatchAboutView`).
+- `WatchApp/` — Standalone Apple Watch app (`watchOS 9+`, `BigMilkTuneWatchApp`, `WatchHomeView`, `WatchTunerView`, `WatchInstrumentPickerView`, `WatchMetronomeView` with Digital Crown BPM control, `WatchAboutView`).
 - `BigMilkTuneApple.xcodeproj` — Ready-to-open Xcode project with both `BigMilkTuneApple` (iPhone/iPad) and `BigMilkTuneWatch` (Apple Watch) schemes.
 - `app-store/` — App Store Connect listing copy, keywords, review notes, and submission checklist.
 - `docs/` — Standalone Privacy Policy (`privacy-policy.html`).
