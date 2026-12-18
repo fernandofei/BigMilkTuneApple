@@ -17,6 +17,12 @@
 
 **BigMilkTuneApple** is the native Swift & SwiftUI edition of **BigMilkTune** for **iPhone**, **iPad**, **Apple Watch**, and **Apple Silicon Macs (Designed for iPad)**. It shares the exact DSP architecture, tuning library, and studio dark OLED interface of the Android & Wear OS release, rebuilt natively on top of Apple's **AVAudioEngine**, **CoreAudio**, and **SwiftUI**.
 
+## iPhone & iPad Screenshots
+
+| iPhone | iPad |
+| :---: | :---: |
+| <img src="app-store/screenshots/iphone-tuner.png" width="210" /> | <img src="app-store/screenshots/ipad-tuner.png" width="380" /> |
+
 ## Supported Instruments & Tunings (35 Presets)
 
 | Instrument | Strings / Courses | Built-in Tunings |
