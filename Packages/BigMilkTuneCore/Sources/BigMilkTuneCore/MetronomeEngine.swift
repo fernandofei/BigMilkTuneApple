@@ -71,7 +71,7 @@ public final class MetronomeEngine: @unchecked Sendable {
         pulseCounter = 0
         lock.unlock()
 
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])

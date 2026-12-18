@@ -14,6 +14,15 @@
 		A10000050000000000000005 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000005 /* AboutView.swift */; };
 		A10000060000000000000006 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000006 /* Assets.xcassets */; };
 		A10000070000000000000007 /* BigMilkTuneCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000010000000000000001 /* BigMilkTuneCore */; };
+		A20000010000000000000001 /* BigMilkTuneWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* BigMilkTuneWatchApp.swift */; };
+		A20000020000000000000002 /* BigMilkTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000002 /* BigMilkTheme.swift */; };
+		A20000030000000000000003 /* WatchHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000002 /* WatchHomeView.swift */; };
+		A20000040000000000000004 /* WatchTunerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000003 /* WatchTunerView.swift */; };
+		A20000050000000000000005 /* WatchInstrumentPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000040000000000000004 /* WatchInstrumentPickerView.swift */; };
+		A20000060000000000000006 /* WatchMetronomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000050000000000000005 /* WatchMetronomeView.swift */; };
+		A20000070000000000000007 /* WatchAboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000060000000000000006 /* WatchAboutView.swift */; };
+		A20000080000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B20000070000000000000007 /* Assets.xcassets */; };
+		A20000090000000000000009 /* BigMilkTuneCore in Frameworks */ = {isa = PBXBuildFile; productRef = E10000020000000000000002 /* BigMilkTuneCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +34,15 @@
 		B10000060000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10000070000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10000080000000000000008 /* BigMilkTuneApple.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BigMilkTuneApple.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000010000000000000001 /* BigMilkTuneWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BigMilkTuneWatchApp.swift; sourceTree = "<group>"; };
+		B20000020000000000000002 /* WatchHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHomeView.swift; sourceTree = "<group>"; };
+		B20000030000000000000003 /* WatchTunerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTunerView.swift; sourceTree = "<group>"; };
+		B20000040000000000000004 /* WatchInstrumentPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchInstrumentPickerView.swift; sourceTree = "<group>"; };
+		B20000050000000000000005 /* WatchMetronomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchMetronomeView.swift; sourceTree = "<group>"; };
+		B20000060000000000000006 /* WatchAboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAboutView.swift; sourceTree = "<group>"; };
+		B20000070000000000000007 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B20000080000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B20000090000000000000009 /* BigMilkTuneWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BigMilkTuneWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -36,6 +54,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C20000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000090000000000000009 /* BigMilkTuneCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -43,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				D10000020000000000000002 /* App */,
+				D20000010000000000000001 /* WatchApp */,
 				D10000060000000000000006 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -85,10 +112,42 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		D20000010000000000000001 /* WatchApp */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000001 /* BigMilkTuneWatchApp.swift */,
+				D20000020000000000000002 /* Views */,
+				D20000030000000000000003 /* Resources */,
+			);
+			path = WatchApp;
+			sourceTree = "<group>";
+		};
+		D20000020000000000000002 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B20000020000000000000002 /* WatchHomeView.swift */,
+				B20000030000000000000003 /* WatchTunerView.swift */,
+				B20000040000000000000004 /* WatchInstrumentPickerView.swift */,
+				B20000050000000000000005 /* WatchMetronomeView.swift */,
+				B20000060000000000000006 /* WatchAboutView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D20000030000000000000003 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B20000070000000000000007 /* Assets.xcassets */,
+				B20000080000000000000008 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		D10000060000000000000006 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				B10000080000000000000008 /* BigMilkTuneApple.app */,
+				B20000090000000000000009 /* BigMilkTuneWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -116,6 +175,26 @@
 			productReference = B10000080000000000000008 /* BigMilkTuneApple.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F10000020000000000000002 /* BigMilkTuneWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F20000030000000000000003 /* Build configuration list for PBXNativeTarget "BigMilkTuneWatch" */;
+			buildPhases = (
+				F30000030000000000000003 /* Sources */,
+				C20000010000000000000001 /* Frameworks */,
+				F30000040000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BigMilkTuneWatch;
+			packageProductDependencies = (
+				E10000020000000000000002 /* BigMilkTuneCore */,
+			);
+			productName = BigMilkTuneWatch;
+			productReference = B20000090000000000000009 /* BigMilkTuneWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -127,6 +206,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					F10000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					F10000020000000000000002 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -148,6 +230,7 @@
 			projectRoot = "";
 			targets = (
 				F10000010000000000000001 /* BigMilkTuneApple */,
+				F10000020000000000000002 /* BigMilkTuneWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -158,6 +241,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000060000000000000006 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F30000040000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000080000000000000008 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -173,6 +264,20 @@
 				A10000030000000000000003 /* TunerView.swift in Sources */,
 				A10000040000000000000004 /* MetronomeView.swift in Sources */,
 				A10000050000000000000005 /* AboutView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F30000030000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000010000000000000001 /* BigMilkTuneWatchApp.swift in Sources */,
+				A20000020000000000000002 /* BigMilkTheme.swift in Sources */,
+				A20000030000000000000003 /* WatchHomeView.swift in Sources */,
+				A20000040000000000000004 /* WatchTunerView.swift in Sources */,
+				A20000050000000000000005 /* WatchInstrumentPickerView.swift in Sources */,
+				A20000060000000000000006 /* WatchMetronomeView.swift in Sources */,
+				A20000070000000000000007 /* WatchAboutView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -272,6 +377,58 @@
 			};
 			name = Release;
 		};
+		F40000050000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WatchApp/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bigmilk.tune.watchkitapp;
+				PRODUCT_NAME = BigMilkTuneWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = NO;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		F40000060000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WatchApp/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bigmilk.tune.watchkitapp;
+				PRODUCT_NAME = BigMilkTuneWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = NO;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -293,6 +450,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		F20000030000000000000003 /* Build configuration list for PBXNativeTarget "BigMilkTuneWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F40000050000000000000005 /* Debug */,
+				F40000060000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -304,6 +470,10 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		E10000010000000000000001 /* BigMilkTuneCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BigMilkTuneCore;
+		};
+		E10000020000000000000002 /* BigMilkTuneCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = BigMilkTuneCore;
 		};

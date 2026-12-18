@@ -1,12 +1,13 @@
-<h1 align="center">BigMilkTune for Apple (iPhone &amp; iPad)</h1>
+<h1 align="center">BigMilkTune for Apple (iPhone, iPad &amp; Apple Watch)</h1>
 
 <p align="center">
-  <strong>Multi-Instrument String Tuner &amp; Sample-Accurate Haptic Metronome for iOS &amp; iPadOS</strong><br/>
+  <strong>Multi-Instrument String Tuner &amp; Sample-Accurate Haptic Metronome for iOS, iPadOS &amp; watchOS</strong><br/>
   11 String Instruments + Chromatic · 35 Tunings · 100% Free · Open Source · No Ads · 100% Offline
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/iOS%20%26%20iPadOS-16.0%2B-007AFF?style=flat-square&logo=apple&logoColor=white" alt="iOS & iPadOS 16+" />
+  <img src="https://img.shields.io/badge/watchOS-10.0%2B-2EE57D?style=flat-square&logo=apple&logoColor=white" alt="watchOS 10+" />
   <img src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AVAudioEngine-FA7343?style=flat-square&logo=swift&logoColor=white" alt="Swift" />
   <img src="https://img.shields.io/badge/Version-1.2.0-D91E3A?style=flat-square" alt="Version 1.2.0" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
@@ -14,7 +15,7 @@
 
 ---
 
-**BigMilkTuneApple** is the native Swift & SwiftUI edition of **BigMilkTune** for **iPhone**, **iPad**, and **Apple Silicon Macs (Designed for iPad)**. It shares the exact DSP architecture, tuning library, and studio dark OLED interface of the Android & Wear OS release, rebuilt natively on top of Apple's **AVAudioEngine**, **CoreAudio**, and **SwiftUI**.
+**BigMilkTuneApple** is the native Swift & SwiftUI edition of **BigMilkTune** for **iPhone**, **iPad**, **Apple Watch**, and **Apple Silicon Macs (Designed for iPad)**. It shares the exact DSP architecture, tuning library, and studio dark OLED interface of the Android & Wear OS release, rebuilt natively on top of Apple's **AVAudioEngine**, **CoreAudio**, and **SwiftUI**.
 
 ## Supported Instruments & Tunings (35 Presets)
 
@@ -56,7 +57,8 @@
 
 - `Packages/BigMilkTuneCore/` — Pure Swift package containing `YinPitchDetector`, `TuningPresets` (35 tunings), `TunerEngine`, `ToneGenerator`, `MetronomeEngine`, `BigMilkTuneViewModel`, and `BigMilkTuneCoreTests`.
 - `App/` — SwiftUI universal iPhone & iPad app (`BigMilkTuneApp`, `TunerView`, `MetronomeView`, `AboutView`, `BigMilkTheme`, `Assets.xcassets`, `Info.plist`).
-- `BigMilkTuneApple.xcodeproj` — Ready-to-open Xcode project (Automatic signing, `com.bigmilk.tune`).
+- `WatchApp/` — Standalone Apple Watch app (`watchOS 10+`, `BigMilkTuneWatchApp`, `WatchHomeView`, `WatchTunerView`, `WatchInstrumentPickerView`, `WatchMetronomeView` with Digital Crown BPM control, `WatchAboutView`).
+- `BigMilkTuneApple.xcodeproj` — Ready-to-open Xcode project with both `BigMilkTuneApple` (iPhone/iPad) and `BigMilkTuneWatch` (Apple Watch) schemes.
 - `app-store/` — App Store Connect listing copy, keywords, review notes, and submission checklist.
 - `docs/` — Standalone Privacy Policy (`privacy-policy.html`).
 
@@ -71,8 +73,9 @@ cd Packages/BigMilkTuneCore && swift test
 # 2. Open in Xcode to run on your iPhone, iPad, or Simulator
 open BigMilkTuneApple.xcodeproj
 
-# 3. Build Release for iOS/iPadOS from the command line
+# 3. Build Release for iOS/iPadOS and watchOS from the command line
 xcodebuild -project BigMilkTuneApple.xcodeproj -scheme BigMilkTuneApple -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project BigMilkTuneApple.xcodeproj -scheme BigMilkTuneWatch -configuration Release -sdk watchos -destination 'generic/platform=watchOS' CODE_SIGNING_ALLOWED=NO build
 ```
 
 ---

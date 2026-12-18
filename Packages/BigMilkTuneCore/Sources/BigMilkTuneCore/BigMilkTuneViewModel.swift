@@ -2,6 +2,8 @@ import AVFoundation
 import Foundation
 #if os(iOS)
 import UIKit
+#elseif os(watchOS)
+import WatchKit
 #endif
 
 public enum MicPermissionState: Equatable, Sendable {
@@ -88,7 +90,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
     // MARK: - Microphone Permission
 
     public func refreshMicPermission() {
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         switch AVAudioSession.sharedInstance().recordPermission {
         case .granted:
             micPermission = .granted
@@ -105,7 +107,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
     }
 
     public func requestMicPermissionAndStart() {
-        #if os(iOS)
+        #if os(iOS) || os(watchOS)
         AVAudioSession.sharedInstance().requestRecordPermission { [weak self] granted in
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -174,6 +176,8 @@ public final class BigMilkTuneViewModel: ObservableObject {
         #if os(iOS)
         let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(.success)
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.success)
         #endif
     }
 
@@ -245,6 +249,8 @@ public final class BigMilkTuneViewModel: ObservableObject {
         #if os(iOS)
         let generator = UIImpactFeedbackGenerator(style: isAccent ? .heavy : .light)
         generator.impactOccurred()
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(isAccent ? .directionUp : .click)
         #endif
     }
 

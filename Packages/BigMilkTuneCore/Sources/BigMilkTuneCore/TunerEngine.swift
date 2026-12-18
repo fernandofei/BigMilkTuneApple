@@ -102,6 +102,15 @@ public final class TunerEngine: @unchecked Sendable {
             markStopped(error: "Audio session error")
             return
         }
+        #elseif os(watchOS)
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .measurement)
+            try session.setActive(true)
+        } catch {
+            markStopped(error: "Audio session error")
+            return
+        }
         #endif
 
         let engine = AVAudioEngine()
