@@ -25,8 +25,8 @@ public struct YinPitchDetector: Sendable {
         sampleRate: Double = 44100.0,
         minFrequencyHz: Double = 27.5,
         maxFrequencyHz: Double = 1600.0,
-        threshold: Double = 0.15,
-        minRms: Double = 0.008
+        threshold: Double = 0.20,
+        minRms: Double = 0.0015
     ) {
         self.sampleRate = sampleRate
         self.minFrequencyHz = minFrequencyHz
@@ -113,7 +113,7 @@ public struct YinPitchDetector: Sendable {
         // Fallback to global minimum if reasonably periodic
         if tauEstimate == -1 {
             var bestTau = -1
-            var bestVal = 0.25
+            var bestVal = 0.35
             for t in minTau..<limitTau {
                 if yinBuffer[t] < bestVal {
                     bestVal = yinBuffer[t]

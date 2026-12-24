@@ -66,23 +66,33 @@ struct TunerView: View {
             .ignoresSafeArea()
 
             GeometryReader { geo in
+                let isCompactHeight = geo.size.height < 760
+                let isScaledPad = isPadLayout && !isCompactHeight
+                let availableForGauge = max(
+                    190,
+                    min(
+                        isPadLayout ? 400 : 290,
+                        geo.size.height - (isScaledPad ? 375 : 290)
+                    )
+                )
+
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: isPadLayout ? 24 : 16) {
-                        VStack(spacing: isPadLayout ? 18 : 12) {
-                            headerSection
-                            instrumentStrip
+                    VStack(spacing: isScaledPad ? 20 : 12) {
+                        VStack(spacing: isScaledPad ? 14 : 10) {
+                            headerSection(compact: !isScaledPad)
+                            instrumentStrip(compact: !isScaledPad)
                         }
 
-                        if isPadLayout { Spacer(minLength: 12) }
+                        Spacer(minLength: 4)
 
-                        arcGaugeSection
+                        arcGaugeSection(gaugeHeight: availableForGauge, compact: !isScaledPad)
 
-                        if isPadLayout { Spacer(minLength: 12) }
+                        Spacer(minLength: 4)
 
-                        stringStripCard
+                        stringStripCard(compact: !isScaledPad)
                     }
                     .frame(maxWidth: isPadLayout ? 940 : .infinity)
-                    .padding(.vertical, isPadLayout ? 28 : 12)
+                    .padding(.vertical, isScaledPad ? 18 : 10)
                     .frame(maxWidth: .infinity, minHeight: geo.size.height)
                 }
             }
@@ -130,23 +140,24 @@ struct TunerView: View {
 
     // MARK: - Header
 
-    private var headerSection: some View {
-        HStack(spacing: isPadLayout ? 16 : 12) {
-            HStack(spacing: isPadLayout ? 14 : 10) {
+    private func headerSection(compact: Bool) -> some View {
+        let large = isPadLayout && !compact
+        return HStack(spacing: large ? 16 : 12) {
+            HStack(spacing: large ? 14 : 10) {
                 Image("GuitarBadge")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: isPadLayout ? 56 : 36, height: isPadLayout ? 56 : 36)
+                    .frame(width: large ? 50 : 36, height: large ? 50 : 36)
                     .clipShape(Circle())
-                    .overlay(Circle().stroke(BigMilkColors.candyAppleRed, lineWidth: isPadLayout ? 2 : 1.5))
+                    .overlay(Circle().stroke(BigMilkColors.candyAppleRed, lineWidth: large ? 2 : 1.5))
 
-                VStack(alignment: .leading, spacing: isPadLayout ? 3 : 2) {
+                VStack(alignment: .leading, spacing: large ? 3 : 2) {
                     Text("BigMilkTune")
-                        .font(.system(size: isPadLayout ? 28 : 17, weight: .bold))
+                        .font(.system(size: large ? 26 : 17, weight: .bold))
                         .foregroundColor(BigMilkColors.textPrimary)
                         .lineLimit(1)
                     Text(viewModel.selectedInstrument.displayName)
-                        .font(.system(size: isPadLayout ? 18 : 12, weight: .medium))
+                        .font(.system(size: large ? 16 : 12, weight: .medium))
                         .foregroundColor(BigMilkColors.mapleWarm)
                         .lineLimit(1)
                 }
@@ -157,17 +168,17 @@ struct TunerView: View {
             Button {
                 showTuningSheet = true
             } label: {
-                HStack(spacing: isPadLayout ? 8 : 5) {
+                HStack(spacing: large ? 8 : 5) {
                     Text(viewModel.selectedTuning.name)
-                        .font(.system(size: isPadLayout ? 17 : 12.5, weight: .semibold))
+                        .font(.system(size: large ? 16 : 12.5, weight: .semibold))
                         .foregroundColor(BigMilkColors.textPrimary)
                         .lineLimit(1)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: isPadLayout ? 14 : 11, weight: .bold))
+                        .font(.system(size: large ? 13 : 11, weight: .bold))
                         .foregroundColor(BigMilkColors.mapleWarm)
                 }
-                .padding(.horizontal, isPadLayout ? 20 : 14)
-                .padding(.vertical, isPadLayout ? 12 : 9)
+                .padding(.horizontal, large ? 18 : 14)
+                .padding(.vertical, large ? 10 : 8)
                 .background(BigMilkColors.surfaceDark)
                 .clipShape(Capsule())
                 .overlay(Capsule().stroke(BigMilkColors.borderSubtle, lineWidth: 1))
@@ -179,20 +190,21 @@ struct TunerView: View {
 
     // MARK: - 1-Tap Instrument Switcher
 
-    private var instrumentStrip: some View {
-        ScrollViewReader { proxy in
+    private func instrumentStrip(compact: Bool) -> some View {
+        let large = isPadLayout && !compact
+        return ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: isPadLayout ? 12 : 8) {
+                HStack(spacing: large ? 12 : 8) {
                     ForEach(TuningPresets.instruments) { instrument in
                         let isSelected = instrument == viewModel.selectedInstrument
                         Button {
                             viewModel.selectInstrument(instrument)
                         } label: {
                             Text(instrument.displayName)
-                                .font(.system(size: isPadLayout ? 16 : 12.5, weight: isSelected ? .bold : .medium))
+                                .font(.system(size: large ? 15 : 12.5, weight: isSelected ? .bold : .medium))
                                 .foregroundColor(isSelected ? .white : BigMilkColors.textSecondary)
-                                .padding(.horizontal, isPadLayout ? 20 : 14)
-                                .padding(.vertical, isPadLayout ? 11 : 8)
+                                .padding(.horizontal, large ? 18 : 14)
+                                .padding(.vertical, large ? 9 : 7)
                                 .background(isSelected ? BigMilkColors.candyAppleRed : BigMilkColors.surfaceDark)
                                 .clipShape(Capsule())
                                 .overlay(
@@ -218,35 +230,36 @@ struct TunerView: View {
 
     // MARK: - Studio Arc Gauge & Note Readout
 
-    private var arcGaugeSection: some View {
-        let gaugeHeight: CGFloat = isPadLayout ? 430 : 262
+    private func arcGaugeSection(gaugeHeight: CGFloat, compact: Bool) -> some View {
+        let large = isPadLayout && !compact
+        let noteSize = min(large ? 124 : 76, max(54, gaugeHeight * 0.30))
 
         return ZStack {
             StudioArcGaugeView(
                 cents: clampedCents,
                 hasSignal: pitchMatch != nil,
                 accentColor: statusColor,
-                isPadLayout: isPadLayout
+                isPadLayout: large
             )
             .frame(height: gaugeHeight)
             .animation(.spring(response: 0.28, dampingFraction: 0.85), value: clampedCents)
 
-            VStack(spacing: isPadLayout ? 16 : 10) {
+            VStack(spacing: large ? 12 : 8) {
                 Text(cueText)
-                    .font(.system(size: isPadLayout ? 20 : 13, weight: .bold))
+                    .font(.system(size: large ? 18 : 13, weight: .bold))
                     .foregroundColor(statusColor)
-                    .padding(.horizontal, isPadLayout ? 22 : 14)
-                    .padding(.vertical, isPadLayout ? 9 : 6)
+                    .padding(.horizontal, large ? 20 : 14)
+                    .padding(.vertical, large ? 8 : 5)
                     .background(statusColor.opacity(pitchMatch != nil ? 0.16 : 0.08))
                     .clipShape(Capsule())
 
                 if viewModel.micPermission != .granted {
                     micPermissionButton
                 } else {
-                    noteReadout
+                    noteReadout(noteSize: noteSize, large: large)
                 }
             }
-            .padding(.top, isPadLayout ? 105 : 54)
+            .padding(.top, gaugeHeight * 0.22)
         }
         .padding(.horizontal, isPadLayout ? 32 : 20)
     }
@@ -278,7 +291,7 @@ struct TunerView: View {
         .padding(.top, 8)
     }
 
-    private var noteReadout: some View {
+    private func noteReadout(noteSize: CGFloat, large: Bool) -> some View {
         let displayNote = pitchMatch?.targetNoteName ?? viewModel.lockedString?.noteName ?? "--"
         let displayOctave = pitchMatch?.targetOctave ?? viewModel.lockedString?.octave
 
@@ -293,22 +306,22 @@ struct TunerView: View {
             freqText = "Tap any string to hear reference tone"
         }
 
-        return VStack(spacing: isPadLayout ? 10 : 6) {
+        return VStack(spacing: large ? 8 : 5) {
             HStack(alignment: .top, spacing: 6) {
                 Text(displayNote)
-                    .font(.system(size: isPadLayout ? 136 : 76, weight: .heavy, design: .rounded))
+                    .font(.system(size: noteSize, weight: .heavy, design: .rounded))
                     .foregroundColor(pitchMatch != nil ? statusColor : BigMilkColors.textPrimary)
 
                 if let oct = displayOctave {
                     Text("\(oct)")
-                        .font(.system(size: isPadLayout ? 44 : 24, weight: .bold, design: .rounded))
+                        .font(.system(size: max(20, noteSize * 0.32), weight: .bold, design: .rounded))
                         .foregroundColor(BigMilkColors.textSecondary)
-                        .padding(.top, isPadLayout ? 20 : 10)
+                        .padding(.top, large ? 16 : 8)
                 }
             }
 
             Text(freqText)
-                .font(.system(size: isPadLayout ? 19 : 13))
+                .font(.system(size: large ? 17 : 13))
                 .foregroundColor(BigMilkColors.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -316,25 +329,26 @@ struct TunerView: View {
 
     // MARK: - String Strip Card
 
-    private var stringStripCard: some View {
+    private func stringStripCard(compact: Bool) -> some View {
+        let large = isPadLayout && !compact
         let strings = viewModel.selectedTuning.strings
         let circleSize: CGFloat = {
-            if isPadLayout { return strings.count >= 7 ? 74 : 88 }
+            if large { return strings.count >= 7 ? 68 : 80 }
             return strings.count >= 7 ? 38 : 45
         }()
 
-        return VStack(spacing: isPadLayout ? 22 : 14) {
+        return VStack(spacing: large ? 18 : 12) {
             HStack {
-                HStack(spacing: isPadLayout ? 10 : 6) {
+                HStack(spacing: large ? 10 : 6) {
                     Image(systemName: "speaker.wave.2.fill")
-                        .font(.system(size: isPadLayout ? 18 : 13))
+                        .font(.system(size: large ? 16 : 13))
                         .foregroundColor(BigMilkColors.candyAppleRed)
                     Text(
                         viewModel.selectedTuning.isChromatic
                             ? "Chromatic Mode"
                             : "\(viewModel.selectedInstrument.subtitle) · Tap for Tone"
                     )
-                    .font(.system(size: isPadLayout ? 17 : 12, weight: .medium))
+                    .font(.system(size: large ? 16 : 12, weight: .medium))
                     .foregroundColor(BigMilkColors.textSecondary)
                 }
 

@@ -38,8 +38,8 @@ public final class TunerEngine: @unchecked Sendable {
         sampleRate: 44100.0,
         minFrequencyHz: 55.0,
         maxFrequencyHz: 1200.0,
-        threshold: 0.15,
-        minRms: 0.006
+        threshold: 0.20,
+        minRms: 0.0015
     )
 
     private var ringBuffer: [Float]
@@ -64,8 +64,8 @@ public final class TunerEngine: @unchecked Sendable {
             sampleRate: currentSampleRate,
             minFrequencyHz: minHz,
             maxFrequencyHz: maxHz,
-            threshold: 0.15,
-            minRms: 0.006
+            threshold: 0.20,
+            minRms: 0.0015
         )
         recentFreqs.removeAll()
         smoothedFreq = nil
@@ -127,8 +127,8 @@ public final class TunerEngine: @unchecked Sendable {
             sampleRate: inputFormat.sampleRate,
             minFrequencyHz: minFrequencyHz,
             maxFrequencyHz: maxFrequencyHz,
-            threshold: 0.15,
-            minRms: 0.006
+            threshold: 0.20,
+            minRms: 0.0015
         )
         lock.unlock()
 
@@ -224,7 +224,7 @@ public final class TunerEngine: @unchecked Sendable {
             return
         }
 
-        if let result, result.confidence >= 0.72 {
+        if let result, result.confidence >= 0.65 {
             if recentFreqs.count == 3 { recentFreqs.removeFirst() }
             recentFreqs.append(result.frequencyHz)
 
