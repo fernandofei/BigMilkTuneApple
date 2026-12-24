@@ -354,6 +354,31 @@ struct TunerView: View {
 
                 Spacer()
 
+                if !viewModel.selectedTuning.isChromatic {
+                    Button {
+                        viewModel.cycleToneRepeatInterval()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "repeat")
+                                .font(.system(size: large ? 13 : 10.5, weight: .bold))
+                            Text(viewModel.toneRepeatIntervalSeconds.map { "\($0)s" } ?? "Off")
+                                .font(.system(size: large ? 14 : 11.5, weight: .semibold))
+                        }
+                        .foregroundColor(viewModel.toneRepeatIntervalSeconds != nil ? .white : BigMilkColors.textSecondary)
+                        .padding(.horizontal, large ? 12 : 9)
+                        .padding(.vertical, large ? 6 : 4)
+                        .background(viewModel.toneRepeatIntervalSeconds != nil ? BigMilkColors.candyAppleRed : BigMilkColors.surfaceElevated)
+                        .clipShape(Capsule())
+                        .overlay(
+                            Capsule().stroke(
+                                viewModel.toneRepeatIntervalSeconds != nil ? BigMilkColors.candyAppleRed : BigMilkColors.borderSubtle,
+                                lineWidth: 1
+                            )
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+
                 if viewModel.lockedString != nil {
                     Button {
                         viewModel.clearLockedString()

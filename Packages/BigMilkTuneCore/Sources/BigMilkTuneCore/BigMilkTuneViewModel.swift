@@ -32,6 +32,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
     @Published public private(set) var selectedTuning: InstrumentTuning
     @Published public private(set) var lockedString: InstrumentString?
     @Published public private(set) var lastPlayedStringNumber: Int?
+    @Published public private(set) var toneRepeatIntervalSeconds: Int?
     @Published public private(set) var tunerAudioReading = TunerAudioReading()
     @Published public private(set) var micPermission: MicPermissionState = .undetermined
 
@@ -39,6 +40,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
     @Published public private(set) var metronomeBeatState = MetronomeBeatState()
 
     private var tapTimestampsMs: [Int64] = []
+    private var repeatTask: Task<Void, Never>?
 
     public var selectedInstrument: Instrument {
         selectedTuning.instrument
@@ -135,6 +137,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
     }
 
     public func stopTuner() {
+        stopToneRepeat()
         tunerEngine.stop()
         toneGenerator.stop()
     }
@@ -145,6 +148,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
     }
 
     public func selectTuning(_ tuning: InstrumentTuning) {
+        stopToneRepeat()
         defaults.set(tuning.id, forKey: Keys.tuning)
         tunerEngine.setFrequencyRange(
             minHz: tuning.instrument.minFrequencyHz,
@@ -164,12 +168,52 @@ public final class BigMilkTuneViewModel: ObservableObject {
     }
 
     public func clearLockedString() {
+        stopToneRepeat()
         lockedString = nil
     }
 
     public func playReferenceString(_ string: InstrumentString) {
         lastPlayedStringNumber = string.number
         toneGenerator.playNote(frequencyHz: string.frequencyHz, timbre: selectedInstrument.timbre)
+        restartToneRepeatIfNeeded(for: string)
+    }
+
+    public func cycleToneRepeatInterval() {
+        let next: Int?
+        switch toneRepeatIntervalSeconds {
+        case nil: next = 1
+        case 1: next = 3
+        case 3: next = 5
+        default: next = nil
+        }
+        toneRepeatIntervalSeconds = next
+
+        if next == nil {
+            stopToneRepeat()
+        } else if let target = lockedString ?? selectedTuning.strings.first(where: { $0.number == lastPlayedStringNumber }) {
+            restartToneRepeatIfNeeded(for: target)
+        }
+    }
+
+    private func restartToneRepeatIfNeeded(for string: InstrumentString) {
+        repeatTask?.cancel()
+        repeatTask = nil
+        guard let interval = toneRepeatIntervalSeconds else { return }
+
+        let freq = string.frequencyHz
+        let timbre = selectedInstrument.timbre
+        repeatTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: UInt64(interval) * 1_000_000_000)
+                guard !Task.isCancelled, let self, self.toneRepeatIntervalSeconds == interval else { break }
+                self.toneGenerator.playNote(frequencyHz: freq, timbre: timbre)
+            }
+        }
+    }
+
+    private func stopToneRepeat() {
+        repeatTask?.cancel()
+        repeatTask = nil
     }
 
     public func triggerInTuneHaptic() {
