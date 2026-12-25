@@ -119,6 +119,69 @@ public final class ToneGenerator: @unchecked Sendable {
         }
     }
 
+    public func playContinuous(
+        frequencyHz: Double,
+        timbre: InstrumentTimbre = .bowedString
+    ) {
+        stop()
+
+        guard let format = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32,
+            sampleRate: sampleRate,
+            channels: 1,
+            interleaved: false
+        ) else { return }
+
+        let phaseInc = 2.0 * Double.pi * frequencyHz / sampleRate
+        var phase = 0.0
+        var totalSamples: Int64 = 0
+        let fadeInSamples = max(1, Int64(sampleRate * 0.04))
+
+        let sourceNode = AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
+            let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
+            guard let ptr = abl.first?.mData?.assumingMemoryBound(to: Float.self) else {
+                return noErr
+            }
+            for i in 0..<Int(frameCount) {
+                let fade = totalSamples < fadeInSamples
+                    ? Double(totalSamples) / Double(fadeInSamples)
+                    : 1.0
+                let wave: Double
+                switch timbre {
+                case .bassDeep:
+                    wave = 0.42 * sin(phase) + 0.34 * sin(2.0 * phase) + 0.16 * sin(3.0 * phase) + 0.08 * sin(4.0 * phase)
+                case .pluckedBright:
+                    wave = 0.54 * sin(phase) + 0.26 * sin(2.0 * phase) + 0.14 * sin(3.0 * phase) + 0.06 * sin(4.0 * phase)
+                case .bowedString:
+                    wave = 0.56 * sin(phase) + 0.24 * sin(2.0 * phase) + 0.12 * sin(3.0 * phase) + 0.06 * sin(4.0 * phase) + 0.02 * sin(5.0 * phase)
+                case .pluckedElectric:
+                    wave = 0.60 * sin(phase) + 0.25 * sin(2.0 * phase) + 0.10 * sin(3.0 * phase) + 0.05 * sin(4.0 * phase)
+                case .pluckedWarm:
+                    wave = 0.62 * sin(phase) + 0.24 * sin(2.0 * phase) + 0.10 * sin(3.0 * phase) + 0.04 * sin(4.0 * phase)
+                }
+                ptr[i] = Float(max(-1.0, min(1.0, wave * fade * 0.58)))
+                phase += phaseInc
+                if phase >= 2.0 * Double.pi { phase -= 2.0 * Double.pi }
+                totalSamples += 1
+            }
+            return noErr
+        }
+
+        let newEngine = AVAudioEngine()
+        newEngine.attach(sourceNode)
+        newEngine.connect(sourceNode, to: newEngine.mainMixerNode, format: format)
+
+        do {
+            try newEngine.start()
+            lock.lock()
+            self.engine = newEngine
+            self.playerNode = nil
+            lock.unlock()
+        } catch {
+            newEngine.stop()
+        }
+    }
+
     public func stop() {
         lock.lock()
         let oldNode = playerNode

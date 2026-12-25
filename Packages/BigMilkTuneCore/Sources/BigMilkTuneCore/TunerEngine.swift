@@ -34,12 +34,14 @@ public final class TunerEngine: @unchecked Sendable {
     private var minFrequencyHz: Double = 55.0
     private var maxFrequencyHz: Double = 1200.0
     private var currentSampleRate: Double = 44100.0
+    private var sensitivity: Float = 0.55
+    private var minConfidence: Double = 0.65
     private var detector = YinPitchDetector(
         sampleRate: 44100.0,
         minFrequencyHz: 55.0,
         maxFrequencyHz: 1200.0,
         threshold: 0.20,
-        minRms: 0.0015
+        minRms: 0.0025
     )
 
     private var ringBuffer: [Float]
@@ -56,19 +58,34 @@ public final class TunerEngine: @unchecked Sendable {
         self.ringBuffer = [Float](repeating: 0, count: 4096)
     }
 
+    private func buildDetector(sampleRate: Double, minHz: Double, maxHz: Double, sens: Float) -> YinPitchDetector {
+        let s = Double(min(1.0, max(0.0, sens)))
+        let minRms = 0.015 * pow(0.0006 / 0.015, s)
+        let threshold = 0.14 + (0.25 - 0.14) * s
+        minConfidence = 0.78 - (0.78 - 0.55) * s
+        return YinPitchDetector(
+            sampleRate: sampleRate,
+            minFrequencyHz: minHz,
+            maxFrequencyHz: maxHz,
+            threshold: threshold,
+            minRms: minRms
+        )
+    }
+
     public func setFrequencyRange(minHz: Double, maxHz: Double) {
         lock.lock()
         minFrequencyHz = minHz
         maxFrequencyHz = maxHz
-        detector = YinPitchDetector(
-            sampleRate: currentSampleRate,
-            minFrequencyHz: minHz,
-            maxFrequencyHz: maxHz,
-            threshold: 0.20,
-            minRms: 0.0015
-        )
+        detector = buildDetector(sampleRate: currentSampleRate, minHz: minHz, maxHz: maxHz, sens: sensitivity)
         recentFreqs.removeAll()
         smoothedFreq = nil
+        lock.unlock()
+    }
+
+    public func setSensitivity(_ value: Float) {
+        lock.lock()
+        sensitivity = min(1.0, max(0.0, value))
+        detector = buildDetector(sampleRate: currentSampleRate, minHz: minFrequencyHz, maxHz: maxFrequencyHz, sens: sensitivity)
         lock.unlock()
     }
 
@@ -123,12 +140,11 @@ public final class TunerEngine: @unchecked Sendable {
 
         lock.lock()
         currentSampleRate = inputFormat.sampleRate
-        detector = YinPitchDetector(
+        detector = buildDetector(
             sampleRate: inputFormat.sampleRate,
-            minFrequencyHz: minFrequencyHz,
-            maxFrequencyHz: maxFrequencyHz,
-            threshold: 0.20,
-            minRms: 0.0015
+            minHz: minFrequencyHz,
+            maxHz: maxFrequencyHz,
+            sens: sensitivity
         )
         lock.unlock()
 
@@ -224,7 +240,7 @@ public final class TunerEngine: @unchecked Sendable {
             return
         }
 
-        if let result, result.confidence >= 0.65 {
+        if let result, result.confidence >= minConfidence {
             if recentFreqs.count == 3 { recentFreqs.removeFirst() }
             recentFreqs.append(result.frequencyHz)
 

@@ -16,6 +16,7 @@ public enum MicPermissionState: Equatable, Sendable {
 public final class BigMilkTuneViewModel: ObservableObject {
     private enum Keys {
         static let tuning = "bigmilktune_tuning_id"
+        static let micSensitivity = "bigmilktune_mic_sensitivity"
         static let bpm = "bigmilktune_metronome_bpm"
         static let timeSignature = "bigmilktune_metronome_time_sig"
         static let subdivision = "bigmilktune_metronome_subdiv"
@@ -33,6 +34,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
     @Published public private(set) var lockedString: InstrumentString?
     @Published public private(set) var lastPlayedStringNumber: Int?
     @Published public private(set) var toneRepeatIntervalSeconds: Int?
+    @Published public private(set) var micSensitivity: Float = 0.55
     @Published public private(set) var tunerAudioReading = TunerAudioReading()
     @Published public private(set) var micPermission: MicPermissionState = .undetermined
 
@@ -65,6 +67,10 @@ public final class BigMilkTuneViewModel: ObservableObject {
         let initialTuning = TuningPresets.byId(savedTuningId)
         self.selectedTuning = initialTuning
         self.metronomeConfig = Self.loadMetronomeConfig(from: defaults)
+        let savedSens = defaults.object(forKey: Keys.micSensitivity) as? Float ?? 0.55
+        self.micSensitivity = min(1.0, max(0.0, savedSens))
+
+        tunerEngine.setSensitivity(self.micSensitivity)
 
         tunerEngine.setFrequencyRange(
             minHz: initialTuning.instrument.minFrequencyHz,
@@ -174,8 +180,21 @@ public final class BigMilkTuneViewModel: ObservableObject {
 
     public func playReferenceString(_ string: InstrumentString) {
         lastPlayedStringNumber = string.number
-        toneGenerator.playNote(frequencyHz: string.frequencyHz, timbre: selectedInstrument.timbre)
-        restartToneRepeatIfNeeded(for: string)
+        if toneRepeatIntervalSeconds == 0 {
+            repeatTask?.cancel()
+            repeatTask = nil
+            toneGenerator.playContinuous(frequencyHz: string.frequencyHz, timbre: selectedInstrument.timbre)
+        } else {
+            toneGenerator.playNote(frequencyHz: string.frequencyHz, timbre: selectedInstrument.timbre)
+            restartToneRepeatIfNeeded(for: string)
+        }
+    }
+
+    public func setMicSensitivity(_ value: Float) {
+        let clamped = min(1.0, max(0.0, value))
+        micSensitivity = clamped
+        defaults.set(clamped, forKey: Keys.micSensitivity)
+        tunerEngine.setSensitivity(clamped)
     }
 
     public func cycleToneRepeatInterval() {
@@ -184,6 +203,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
         case nil: next = 1
         case 1: next = 3
         case 3: next = 5
+        case 5: next = 0 // Continuous
         default: next = nil
         }
         toneRepeatIntervalSeconds = next
@@ -199,12 +219,16 @@ public final class BigMilkTuneViewModel: ObservableObject {
         repeatTask?.cancel()
         repeatTask = nil
         guard let interval = toneRepeatIntervalSeconds else { return }
-
         let freq = string.frequencyHz
         let timbre = selectedInstrument.timbre
+        if interval == 0 {
+            toneGenerator.playContinuous(frequencyHz: freq, timbre: timbre)
+            return
+        }
+        let sleepNs = UInt64(interval) * 1_000_000_000
         repeatTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: UInt64(interval) * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: sleepNs)
                 guard !Task.isCancelled, let self, self.toneRepeatIntervalSeconds == interval else { break }
                 self.toneGenerator.playNote(frequencyHz: freq, timbre: timbre)
             }
@@ -214,6 +238,7 @@ public final class BigMilkTuneViewModel: ObservableObject {
     private func stopToneRepeat() {
         repeatTask?.cancel()
         repeatTask = nil
+        toneGenerator.stop()
     }
 
     public func triggerInTuneHaptic() {

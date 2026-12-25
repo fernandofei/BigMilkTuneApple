@@ -361,7 +361,7 @@ struct TunerView: View {
                         HStack(spacing: 4) {
                             Image(systemName: "repeat")
                                 .font(.system(size: large ? 13 : 10.5, weight: .bold))
-                            Text(viewModel.toneRepeatIntervalSeconds.map { "\($0)s" } ?? "Off")
+                            Text(viewModel.toneRepeatIntervalSeconds.map { $0 == 0 ? "∞" : "\($0)s" } ?? "Off")
                                 .font(.system(size: large ? 14 : 11.5, weight: .semibold))
                         }
                         .foregroundColor(viewModel.toneRepeatIntervalSeconds != nil ? .white : BigMilkColors.textSecondary)
@@ -468,6 +468,29 @@ struct TunerView: View {
                     .multilineTextAlignment(.center)
                     .padding(.vertical, isPadLayout ? 20 : 12)
             }
+
+            VStack(spacing: 4) {
+                let sensPercent = Int((viewModel.micSensitivity * 100.0).rounded())
+                let sensLabel = sensPercent < 35 ? "Noisy" : (sensPercent > 75 ? "Quiet" : "Balanced")
+                HStack {
+                    Text("Mic Sensitivity")
+                        .font(.system(size: large ? 13.5 : 11, weight: .medium))
+                        .foregroundColor(BigMilkColors.textSecondary)
+                    Spacer()
+                    Text("\(sensLabel) (\(sensPercent)%)")
+                        .font(.system(size: large ? 13.5 : 11, weight: .semibold))
+                        .foregroundColor(BigMilkColors.mapleWarm)
+                }
+                Slider(
+                    value: Binding(
+                        get: { Double(viewModel.micSensitivity) },
+                        set: { viewModel.setMicSensitivity(Float($0)) }
+                    ),
+                    in: 0.0...1.0
+                )
+                .tint(BigMilkColors.candyAppleRed)
+            }
+            .padding(.top, 2)
         }
         .padding(.horizontal, isPadLayout ? 28 : 16)
         .padding(.vertical, isPadLayout ? 26 : 16)
